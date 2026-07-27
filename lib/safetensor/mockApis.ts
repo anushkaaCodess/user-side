@@ -79,8 +79,9 @@ export async function sendOTP(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, pan_number, account_type, user_id }),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const data = await res.json();
+  if (!res.ok && !('success' in data)) throw new Error(`HTTP ${res.status}`);
+  return data;
 }
 
 export async function verifyOTP(payload: {
