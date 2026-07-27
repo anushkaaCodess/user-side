@@ -115,7 +115,7 @@ export default function Step1({ onNext }: Props) {
     }
     setSending(true);
     try {
-      const res = await sendOTP(mobile, pan, employment);
+      const res = await sendOTP(mobile, pan, employment, panUserId);
       if (!res.success) {
         showToast(res.message ?? 'Failed to send OTP. Please try again.');
         return;
