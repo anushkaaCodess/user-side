@@ -77,7 +77,7 @@ export async function sendOTP(
   const res = await fetch('/api/auth/send-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, pan_number, account_type }),
+    body: JSON.stringify({ phone, pan_number, account_type, user_id }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
