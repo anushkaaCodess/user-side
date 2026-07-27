@@ -71,7 +71,8 @@ export interface Loan {
 export async function sendOTP(
   phone: string,
   pan_number: string,
-  account_type: 'salaried' | 'self_employed'
+  account_type: 'salaried' | 'self_employed',
+  user_id: string
 ): Promise<{ success: boolean; message: string }> {
   const res = await fetch('/api/auth/send-otp', {
     method: 'POST',
