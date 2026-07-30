@@ -99,7 +99,6 @@ export async function verifyOTP(payload: {
   return res.json();
 }
 
-/** prev_salary_date must be sent as DD-MM-YYYY per upstream contract. */
 function toUpstreamDate(iso: string) {
   const [y, m, d] = iso.split('-');
   return `${d}-${m}-${y}`;
