@@ -89,6 +89,7 @@ export async function verifyOTP(payload: {
   otp: string;
   pan_number: string;
   account_type: 'salaried' | 'self_employed';
+  user_id: string;
 }): Promise<VerifyOTPResponse> {
   const res = await fetch('/api/auth/verify-otp', {
     method: 'POST',

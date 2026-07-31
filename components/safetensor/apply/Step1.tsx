@@ -136,7 +136,7 @@ export default function Step1({ onNext }: Props) {
     }
     setVerifying(true);
     try {
-      const res = await verifyOTP({ phone: mobile, otp, pan_number: pan, account_type: employment });
+      const res = await verifyOTP({ phone: mobile, otp, pan_number: pan, account_type: employment, user_id: panUserId });
       if (!res.success || !res.data) {
         showToast(res.message ?? 'OTP verification failed. Please try again.');
         return;
