@@ -1,6 +1,7 @@
 const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_BYPASS === 'true';
-// Separate bypass for email OTP so it can be tested against the real service
-// while mobile OTP (no SMS service available) stays mocked via DEV_BYPASS.
+// Separate bypass for email OTP so it can be tested against the real service.
+// Mobile OTP always hits the real upstream now (backend fixes the OTP to 123456,
+// valid for 120s after send-otp) — it is no longer mocked via DEV_BYPASS.
 const EMAIL_DEV_BYPASS = process.env.NEXT_PUBLIC_EMAIL_DEV_BYPASS === 'true';
 
 function delay(ms: number) {
