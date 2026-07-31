@@ -5,6 +5,7 @@ import Step1, { Step1Data } from './Step1';
 import Step2, { Step2Data } from './Step2';
 import Step3, { Step3Data } from './Step3';
 import Step4, { Step4Data } from './Step4';
+import StepEkyc, { StepEkycData } from './StepEkyc';
 import Step5, { Step5Data } from './Step5';
 import Step6, { Step6Data } from './Step6';
 import SuccessScreen from './SuccessScreen';
@@ -14,6 +15,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   resumeAtAADone?: boolean;
+  resumeAtEkycDone?: boolean;
 }
 
 const STEPS = [
@@ -21,20 +23,22 @@ const STEPS = [
   { n: 2, label: 'Employment' },
   { n: 3, label: 'Emails' },
   { n: 4, label: 'AA' },
-  { n: 5, label: 'Docs' },
-  { n: 6, label: 'References' },
+  { n: 5, label: 'eKYC' },
+  { n: 6, label: 'Docs' },
+  { n: 7, label: 'References' },
 ];
 
 function genRefId() {
   return 'ST-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 }
 
-export default function ApplyModal({ isOpen, onClose, resumeAtAADone }: Props) {
+export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEkycDone }: Props) {
   const [step, setStep] = useState(1);
   const [step1, setStep1] = useState<Step1Data | null>(null);
   const [step2, setStep2] = useState<Step2Data | null>(null);
   const [step3, setStep3] = useState<Step3Data | null>(null);
   const [step4, setStep4] = useState<Step4Data | null>(null);
+  const [stepEkyc, setStepEkyc] = useState<StepEkycData | null>(null);
   const [step5, setStep5] = useState<Step5Data | null>(null);
   const [done, setDone] = useState(false);
   const loanId = step1?.loanId;
@@ -50,6 +54,10 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone }: Props) {
   useEffect(() => {
     if (isOpen && resumeAtAADone) setStep(4);
   }, [isOpen, resumeAtAADone]);
+
+  useEffect(() => {
+    if (isOpen && resumeAtEkycDone) setStep(5);
+  }, [isOpen, resumeAtEkycDone]);
 
   function handleStep2Next(data: Step2Data) {
     setStep2(data);
@@ -91,6 +99,7 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone }: Props) {
     setStep2(null);
     setStep3(null);
     setStep4(null);
+    setStepEkyc(null);
     setStep5(null);
     setDone(false);
     setSavingDetails(false);
@@ -109,8 +118,9 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone }: Props) {
     2: 'Employment Details',
     3: 'Email Verification',
     4: 'Account Aggregator',
-    5: 'Upload Documents',
-    6: 'References',
+    5: 'Aadhaar eKYC',
+    6: 'Upload Documents',
+    7: 'References',
   };
 
   return (
@@ -238,15 +248,21 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone }: Props) {
               resumeAtAADone={resumeAtAADone}
             />
           ) : step === 5 ? (
+            <StepEkyc
+              onNext={(d) => { setStepEkyc(d); setStep(6); void step4; }}
+              onBack={() => setStep(4)}
+              resumeAtEkycDone={resumeAtEkycDone}
+            />
+          ) : step === 6 ? (
             <Step5
               loanId={loanId}
-              onNext={(d: Step5Data) => { setStep5(d); setStep(6); void step4; }}
-              onBack={() => setStep(4)}
+              onNext={(d: Step5Data) => { setStep5(d); setStep(7); void stepEkyc; }}
+              onBack={() => setStep(5)}
             />
           ) : (
             <Step6
               onNext={(d: Step6Data) => { setDone(true); void d; void step5; }}
-              onBack={() => setStep(5)}
+              onBack={() => setStep(6)}
             />
           )}
         </div>

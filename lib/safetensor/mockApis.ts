@@ -243,6 +243,46 @@ export async function processAAConsent(loan_id?: string): Promise<ProcessAAConse
   return res.json();
 }
 
+export interface AadhaarUrlResponse {
+  success: boolean;
+  message: string;
+  data: { url: string; requestId?: string } | null;
+  errors: string[] | null;
+  timestamp: string;
+}
+
+/** Creates a Signzy Digilocker eKYC request; caller should redirect the browser to data.url. */
+export async function createAadharUrl(): Promise<AadhaarUrlResponse> {
+  const res = await fetch('/api/user/aadhar/url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export interface EAadhaarResponse {
+  success: boolean;
+  message: string;
+  data: {
+    result?: { name?: string; uid?: string; dob?: string; gender?: string; address?: string };
+    aadhaarJpeg?: string;
+    aadhaarPdf?: string;
+  } | null;
+  errors: string[] | null;
+  timestamp: string;
+}
+
+/**
+ * Confirms the Digilocker eKYC after the browser redirects back with `?ekyc=done`.
+ * The requestId is resolved server-side from the request created just before redirecting.
+ */
+export async function fetchEAadhaar(): Promise<EAadhaarResponse> {
+  const res = await fetch('/api/user/aadhar/fetch');
+  return res.json();
+}
+
 export interface UploadDocumentsResponse {
   success: boolean;
   message: string;
