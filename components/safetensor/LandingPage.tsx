@@ -15,6 +15,7 @@ export default function SafeTensorLanding() {
   const [applyOpen, setApplyOpen] = useState(false);
   const [resumeAtAADone, setResumeAtAADone] = useState(false);
   const [resumeAtEkycDone, setResumeAtEkycDone] = useState(false);
+  const [resumeAtEkycFailed, setResumeAtEkycFailed] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -29,6 +30,11 @@ export default function SafeTensorLanding() {
       shouldOpen = true;
       params.delete('ekyc');
     }
+    if (params.get('ekyc') === 'failed') {
+      setResumeAtEkycFailed(true);
+      shouldOpen = true;
+      params.delete('ekyc');
+    }
     if (shouldOpen) {
       setApplyOpen(true);
       const query = params.toString();
@@ -40,6 +46,7 @@ export default function SafeTensorLanding() {
     setApplyOpen(false);
     setResumeAtAADone(false);
     setResumeAtEkycDone(false);
+    setResumeAtEkycFailed(false);
   }
 
   return (
@@ -54,7 +61,7 @@ export default function SafeTensorLanding() {
         <Support />
       </main>
       <Footer />
-      <ApplyModal isOpen={applyOpen} onClose={closeApply} resumeAtAADone={resumeAtAADone} resumeAtEkycDone={resumeAtEkycDone} />
+      <ApplyModal isOpen={applyOpen} onClose={closeApply} resumeAtAADone={resumeAtAADone} resumeAtEkycDone={resumeAtEkycDone} resumeAtEkycFailed={resumeAtEkycFailed} />
     </>
   );
 }

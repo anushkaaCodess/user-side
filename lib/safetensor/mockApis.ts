@@ -3,6 +3,9 @@ const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_BYPASS === 'true';
 // Mobile OTP always hits the real upstream now (backend fixes the OTP to 123456,
 // valid for 120s after send-otp) — it is no longer mocked via DEV_BYPASS.
 const EMAIL_DEV_BYPASS = process.env.NEXT_PUBLIC_EMAIL_DEV_BYPASS === 'true';
+// Separate bypass for eKYC so it can be tested against the real Signzy Digilocker
+// flow while other unfinished steps stay mocked via DEV_BYPASS.
+const EKYC_DEV_BYPASS = process.env.NEXT_PUBLIC_EKYC_DEV_BYPASS === 'true';
 
 function delay(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
@@ -214,6 +217,13 @@ export interface SetuConsentResponse {
 
 /** Creates a Setu Account Aggregator consent request; caller should redirect the browser to data.url. */
 export async function createAAConsent(): Promise<SetuConsentResponse> {
+
+  if (DEV_BYPASS) {
+    await delay(600);
+    const url = new URL(window.location.href);
+    url.searchParams.set('aa', 'done');
+    return { success: true, message: 'Consent created', data: { url: url.toString() }, errors: null, timestamp: new Date().toISOString() };
+  }
   const res = await fetch('/api/user/setu-consent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -237,6 +247,10 @@ export interface ProcessAAConsentResponse {
  * account was linked — the caller must not treat `aa=done` alone as success.
  */
 export async function processAAConsent(loan_id?: string): Promise<ProcessAAConsentResponse> {
+  if (DEV_BYPASS) {
+    await delay(800);
+    return { success: true, message: 'Consent verified successfully', data: null, errors: null, timestamp: new Date().toISOString() };
+  }
   const res = await fetch('/api/user/process-setu-consent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -255,6 +269,12 @@ export interface AadhaarUrlResponse {
 
 /** Creates a Signzy Digilocker eKYC request; caller should redirect the browser to data.url. */
 export async function createAadharUrl(): Promise<AadhaarUrlResponse> {
+  if (EKYC_DEV_BYPASS) {
+    await delay(600);
+    const url = new URL(window.location.href);
+    url.searchParams.set('ekyc', 'done');
+    return { success: true, message: 'eKYC request created', data: { url: url.toString() }, errors: null, timestamp: new Date().toISOString() };
+  }
   const res = await fetch('/api/user/aadhar/url', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -281,6 +301,18 @@ export interface EAadhaarResponse {
  * The requestId is resolved server-side from the request created just before redirecting.
  */
 export async function fetchEAadhaar(): Promise<EAadhaarResponse> {
+  if (EKYC_DEV_BYPASS) {
+    await delay(800);
+    return {
+      success: true,
+      message: 'eKYC verified successfully',
+      data: {
+        result: { name: 'Dev Bypass User', uid: 'XXXXXXXX0000', dob: '01-01-1990', gender: 'M', address: 'Dev Bypass Address' },
+      },
+      errors: null,
+      timestamp: new Date().toISOString(),
+    };
+  }
   const res = await fetch('/api/user/aadhar/fetch');
   return res.json();
 }

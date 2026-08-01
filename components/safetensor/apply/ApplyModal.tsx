@@ -16,6 +16,7 @@ interface Props {
   onClose: () => void;
   resumeAtAADone?: boolean;
   resumeAtEkycDone?: boolean;
+  resumeAtEkycFailed?: boolean;
 }
 
 const STEPS = [
@@ -32,7 +33,7 @@ function genRefId() {
   return 'ST-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 }
 
-export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEkycDone }: Props) {
+export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEkycDone, resumeAtEkycFailed }: Props) {
   const [step, setStep] = useState(1);
   const [step1, setStep1] = useState<Step1Data | null>(null);
   const [step2, setStep2] = useState<Step2Data | null>(null);
@@ -58,6 +59,10 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
   useEffect(() => {
     if (isOpen && resumeAtEkycDone) setStep(5);
   }, [isOpen, resumeAtEkycDone]);
+
+  useEffect(() => {
+    if (isOpen && resumeAtEkycFailed) setStep(5);
+  }, [isOpen, resumeAtEkycFailed]);
 
   function handleStep2Next(data: Step2Data) {
     setStep2(data);
@@ -252,6 +257,7 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
               onNext={(d) => { setStepEkyc(d); setStep(6); void step4; }}
               onBack={() => setStep(4)}
               resumeAtEkycDone={resumeAtEkycDone}
+              resumeAtEkycFailed={resumeAtEkycFailed}
             />
           ) : step === 6 ? (
             <Step5

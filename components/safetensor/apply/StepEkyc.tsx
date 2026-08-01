@@ -13,15 +13,19 @@ interface Props {
   onBack: () => void;
   /** True when we've just been redirected back from Signzy Digilocker with ?ekyc=done. */
   resumeAtEkycDone?: boolean;
+  /** True when we've just been redirected back from Signzy Digilocker with ?ekyc=failed. */
+  resumeAtEkycFailed?: boolean;
 }
 
 type ToastState = { message: string; type: 'error' | 'success' | 'info' } | null;
 
 type EkycStage = 'idle' | 'launching' | 'verifying' | 'done';
 
-export default function StepEkyc({ onNext, onBack, resumeAtEkycDone = false }: Props) {
+export default function StepEkyc({ onNext, onBack, resumeAtEkycDone = false, resumeAtEkycFailed = false }: Props) {
   const [ekycStage, setEkycStage] = useState<EkycStage>(resumeAtEkycDone ? 'verifying' : 'idle');
-  const [toast, setToast] = useState<ToastState>(null);
+  const [toast, setToast] = useState<ToastState>(
+    resumeAtEkycFailed ? { message: 'Aadhaar eKYC was not completed. Please try again.', type: 'error' } : null,
+  );
 
   useEffect(() => {
     if (!resumeAtEkycDone) return;
