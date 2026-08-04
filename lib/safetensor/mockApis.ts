@@ -6,6 +6,10 @@ const EMAIL_DEV_BYPASS = process.env.NEXT_PUBLIC_EMAIL_DEV_BYPASS === 'true';
 // Separate bypass for eKYC so it can be tested against the real Signzy Digilocker
 // flow while other unfinished steps stay mocked via DEV_BYPASS.
 const EKYC_DEV_BYPASS = process.env.NEXT_PUBLIC_EKYC_DEV_BYPASS === 'true';
+// Separate bypass for PAN extract. Keep this off against a real backend: the mock
+// echoes back any well-formed PAN with a fake id, so a typo'd PAN passes Step1 and
+// only surfaces later as a "user does not exist" from the OTP endpoints.
+const PAN_DEV_BYPASS = process.env.NEXT_PUBLIC_PAN_DEV_BYPASS === 'true';
 
 function delay(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
@@ -23,7 +27,7 @@ export interface PANExtractResponse {
 
 /** Auto-triggered when PAN reaches 10 valid characters. Proxied via /api/pan/extract — key stays server-side. */
 export async function extractPAN(pan: string): Promise<PANExtractResponse> {
-  if (DEV_BYPASS) {
+  if (PAN_DEV_BYPASS) {
     await delay(600);
     return { success: true, message: 'PAN extracted', data: { id: 'dev-pan-id-001', pan_number: pan }, errors: null, timestamp: new Date().toISOString() };
   }
