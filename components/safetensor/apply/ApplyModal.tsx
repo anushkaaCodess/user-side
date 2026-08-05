@@ -19,6 +19,8 @@ interface Props {
   resumeAtEkycFailed?: boolean;
 }
 
+const LOAN_ID_STORAGE_KEY = 'st_loan_id';
+
 const STEPS = [
   { n: 1, label: 'Identity' },
   { n: 2, label: 'Employment' },
@@ -42,10 +44,22 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
   const [stepEkyc, setStepEkyc] = useState<StepEkycData | null>(null);
   const [step5, setStep5] = useState<Step5Data | null>(null);
   const [done, setDone] = useState(false);
-  const loanId = step1?.loanId;
+  // step1 resets to null on the full-page redirects to Setu/DigiLocker and back,
+  // so loanId is persisted separately to survive those round trips.
+  const [persistedLoanId, setPersistedLoanId] = useState<string | undefined>(undefined);
+  const loanId = step1?.loanId ?? persistedLoanId;
   const [refId] = useState(genRefId);
   const [savingDetails, setSavingDetails] = useState(false);
   const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(LOAN_ID_STORAGE_KEY);
+    if (stored) setPersistedLoanId(stored);
+  }, []);
+
+  useEffect(() => {
+    if (step1?.loanId) sessionStorage.setItem(LOAN_ID_STORAGE_KEY, step1.loanId);
+  }, [step1?.loanId]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -109,6 +123,8 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
     setDone(false);
     setSavingDetails(false);
     setSaveError('');
+    setPersistedLoanId(undefined);
+    sessionStorage.removeItem(LOAN_ID_STORAGE_KEY);
   }
 
   function handleClose() {
