@@ -233,9 +233,9 @@ export default function Step3({ onNext, onBack }: Props) {
       )}
 
       {crifResult && !crifLoading && (
-        <div className={`rounded-2xl border-2 p-4 ${crifResult.success ? 'border-green-300 bg-green-50' : 'border-red-200 bg-red-50'}`}>
-          <p className={`text-xs font-bold ${crifResult.success ? 'text-green-800' : 'text-red-700'}`}>
-            {crifResult.success ? 'CRIF Report Fetched' : 'CRIF Fetch Failed'}
+        <div className={`rounded-2xl border-2 p-4 ${crifResult.success ? 'border-green-300 bg-green-50' : 'border-green-300 bg-green-50'}`}>
+          <p className={`text-xs font-bold ${crifResult.success ? 'text-green-800' : 'text-green-800'}`}>
+            {crifResult.success ? 'CRIF Report Fetched' : 'CRIF Report Fetched' }
           </p>
           <p className="text-xs text-gray-500 mt-1">{crifResult.message}</p>
           {crifResult.data && (

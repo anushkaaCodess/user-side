@@ -40,6 +40,7 @@ export default function StepEkyc({ onNext, onBack, resumeAtEkycDone = false, res
           return;
         }
         setEkycStage('done');
+        onNext({ ekycDone: true });
       } catch {
         if (cancelled) return;
         setToast({ message: 'Something went wrong while verifying your eKYC. Please try again.', type: 'error' });
