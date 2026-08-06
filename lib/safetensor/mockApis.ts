@@ -255,12 +255,20 @@ export async function processAAConsent(loan_id?: string): Promise<ProcessAAConse
     await delay(800);
     return { success: true, message: 'Consent verified successfully', data: null, errors: null, timestamp: new Date().toISOString() };
   }
+  const body = loan_id ? { loan_id } : {};
+  console.log('[processAAConsent] request', body);
   const res = await fetch('/api/user/process-setu-consent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(loan_id ? { loan_id } : {}),
+    body: JSON.stringify(body),
   });
-  return res.json();
+  const data = await res.json();
+  if (!res.ok || !data?.success) {
+    console.error('[processAAConsent] failed', { status: res.status, body, response: data });
+  } else {
+    console.log('[processAAConsent] response', { status: res.status, response: data });
+  }
+  return data;
 }
 
 export interface AadhaarUrlResponse {
