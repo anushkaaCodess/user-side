@@ -179,7 +179,7 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
         </div>
 
         {/* Step indicator */}
-        {!done && !savingDetails && (
+        {/* {!done && !savingDetails && (
           <div className="px-6 pt-5 pb-2 shrink-0 bg-white border-b border-blue-50">
             <div className="flex items-center">
               {STEPS.map((s, i) => {
@@ -217,7 +217,7 @@ export default function ApplyModal({ isOpen, onClose, resumeAtAADone, resumeAtEk
               })}
             </div>
           </div>
-        )}
+        )} */}
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto px-6 pb-4">
