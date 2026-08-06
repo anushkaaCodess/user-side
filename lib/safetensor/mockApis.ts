@@ -168,15 +168,40 @@ export interface CRIFResponse {
   timestamp: string;
 }
 
-/** Called once the work email is verified in Step3. */
+const CRIF_RETRY_DELAYS_MS = [1000, 2000];
+
+/** Called once the work email is verified in Step3. Retries on 5xx/timeout since CRIF's own upstream is occasionally slow. */
 export async function fetchCRIF(): Promise<CRIFResponse> {
   if (DEV_BYPASS) {
     await delay(1000);
     return { success: true, message: 'CRIF report fetched successfully', data: null, errors: null, timestamp: new Date().toISOString() };
   }
-  const res = await fetch('/api/user/fetch-crif');
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+
+  const attempts = CRIF_RETRY_DELAYS_MS.length + 1;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch('/api/user/fetch-crif');
+      if (res.status >= 500) {
+        const body = await res.json().catch(() => null);
+        lastError = new Error(`HTTP ${res.status}`);
+        console.error('[fetchCRIF] failed', { attempt, status: res.status, response: body });
+      } else {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+    } catch (err) {
+      lastError = err;
+      console.error('[fetchCRIF] error', { attempt, error: err });
+    }
+
+    if (attempt < CRIF_RETRY_DELAYS_MS.length) {
+      await delay(CRIF_RETRY_DELAYS_MS[attempt]);
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('CRIF fetch failed');
 }
 
 export async function sendEmailOTP(email: string): Promise<{ success: boolean; message: string }> {
